@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Lua de Cordel</title>
+<meta name="claude:search" content="Lua de Cordel, a playable card game in Portuguese for 2 to 4 seats, each a simulated player or a person, on one device or on several phones joined by a room code. You draw two and keep one or take from three open lines, play pairs for effects, build sets, and choose when to end the round. Original woodcut-style cards on a turquoise table. Set collection, push your luck, card game simulator, jogo de cartas.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Zilla+Slab:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#0b7a7c;--deep:#075658;--ink:#fff8e6;--k:#1b1410;--r:#c62a1d;--y:#ffd23f;--w:clamp(72px,10.5vw,112px)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.4 "Zilla Slab",Rockwell,Georgia,serif;overflow-x:clip}
+h1,h2,h3,.n{font-family:"Alfa Slab One",Rockwell,serif;font-weight:400;line-height:1.05;margin:0}
+button,input,select{font:700 16px/1.2 "Zilla Slab",Rockwell,serif;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--y);outline-offset:3px}
+.b{background:var(--ink);color:var(--k);min-height:44px;padding:8px 18px;border-radius:4px;box-shadow:0 3px 0 var(--k)}
+.b.y{background:var(--y)}.b.v{background:var(--r);color:#fff}.b:hover{filter:brightness(1.08)}.b:active{transform:translateY(2px);box-shadow:0 1px 0 var(--k)}
+.t{min-height:44px;padding:0 10px;text-decoration:underline;text-underline-offset:4px}
+#app{min-height:100%;display:flex;flex-direction:column}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;padding:8px max(16px,3vw);background:var(--deep)}
+header h1{font-size:22px;margin-right:auto}
+/* cartas */
+.c{--p:#f4ecd8;position:relative;flex:none;width:var(--w);aspect-ratio:5/7;background:var(--p);color:var(--k);border-radius:6px;padding:calc(var(--w)*.045);display:flex;flex-direction:column;align-items:center;text-align:center;box-shadow:0 2px 0 #0007;transition:transform .15s;container-type:inline-size}
+.c i{flex:1;width:100%;border:2px solid var(--k);border-radius:3px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;font-style:normal;padding:3cqw 2cqw}
+.c b{font:400 13cqw/1 "Alfa Slab One",serif}.c small{font:700 max(10px,10.5cqw)/1.05 "Zilla Slab",serif}
+.c svg{width:78%;flex:1;min-height:0}
+.k{fill:var(--k)}.p{fill:var(--p)}.r{fill:var(--r)}.l,.lp{fill:none;stroke:var(--k);stroke-width:2.4;stroke-linecap:round}.lp{stroke:var(--p)}
+.rosa{--p:#f7a3ba}.amarelo{--p:#f9d254}.azul{--p:#93cdf2}.verde{--p:#a5d383}.laranja{--p:#f79a56}.branco{--p:#f8f2e4}
+.costa{--p:#c62a1d;--r:#ffd23f}.costa i{justify-content:center;border-color:#ffd23f}
+button.c:not(:disabled):hover,.sel{transform:translateY(-8px)}
+.sel,.ok{outline:4px solid var(--y);outline-offset:1px}
+.mini{--w:46px;border-radius:4px}.mini b,.mini small{display:none}.mini i{border-width:1px;padding:0}.mini svg{width:94%}
+/* rivais */
+#riv{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;padding:12px max(16px,3vw) 0;width:100%;max-width:1240px;margin:auto}
+.j{position:relative;background:var(--deep);border-radius:6px;padding:10px 12px;display:block;width:100%;text-align:left}
+.j.vez{box-shadow:inset 0 0 0 3px var(--ink)}.j.ok{outline-offset:-3px}
+.j>span{display:flex;align-items:center;gap:10px}
+.j .ros{width:44px;height:44px;border-radius:50%;flex:none;background:var(--p)}
+.j strong{display:block;font-size:18px;line-height:1.1}.j em{font-style:normal;font-size:15px}
+.j .n{margin-left:auto;font-size:26px}
+.mesa{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px;min-height:20px;font-size:14px}
+.mesa .mini{--w:34px}.mesa .mini:nth-child(even){margin-right:6px}
+.fala{position:absolute;left:52px;top:calc(100% - 14px);z-index:3;background:var(--ink);color:var(--k);padding:6px 12px;border-radius:4px 14px 14px;font-size:15px;box-shadow:0 2px 0 var(--k)}
+/* centro */
+#meio{flex:1;display:flex;justify-content:center;align-items:flex-start;gap:clamp(10px,3vw,44px);padding:26px max(16px,3vw) 14px;width:100%;max-width:1240px;margin:auto}
+.monte{position:relative;padding-top:24px;text-align:center}
+.monte .c{box-shadow:0 2px 0 #0007,3px 5px 0 #8f1c12,6px 9px 0 #6f150d}
+#varais{position:relative;display:flex;gap:clamp(8px,2.4vw,34px)}
+#varais>svg.corda{position:absolute;left:-14px;right:-14px;top:0;width:calc(100% + 28px);height:34px;overflow:visible}
+.varal{position:relative;padding-top:24px;text-align:center}
+.varal::before{content:"";position:absolute;z-index:2;top:5px;left:calc(50% - 5px);width:10px;height:23px;background:#d9a35c;border:2px solid var(--k);border-radius:2px}
+.vazio{width:var(--w);aspect-ratio:5/7;border:3px dashed #fff8;border-radius:6px;display:grid;place-items:center;padding:6px;font-size:14px}
+.leg{font-size:15px;margin-top:14px;display:block}
+/* mão */
+#baixo{background:var(--k);padding:12px max(16px,3vw) 18px}
+#baixo>div{max-width:1192px;margin:auto}
+#dica{display:flex;flex-wrap:wrap;align-items:center;gap:10px;min-height:56px}
+#dica p::first-letter{text-transform:uppercase}#dica p{margin:0 auto 0 0;font-size:19px;font-weight:700;flex:1 1 260px;line-height:1.2}
+.mao{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0 4px;min-height:calc(var(--w)*1.4 + 16px);align-items:flex-start}
+.band{display:flex;flex-wrap:wrap;gap:12px;padding:12px 0 4px}
+.eu{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;font-size:16px;margin-top:8px}.eu .n{color:var(--y);font-size:24px}
+.eu .mesa{margin:0}
+details{margin-top:8px}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+#log{margin:0;padding:0;list-style:none;font-size:15px;max-height:170px;overflow:auto}
+/* diálogos e início */
+dialog{border:0;border-radius:6px;background:var(--ink);color:var(--k);width:min(680px,calc(100vw - 32px));max-height:88vh;overflow:auto;padding:clamp(18px,4vw,32px)}
+dialog::backdrop{background:#041f20d9}
+dialog h2{font-size:32px;margin-bottom:12px}dialog h3{font-size:19px;margin:20px 0 6px}dialog p{margin:0 0 10px}
+dialog :focus-visible{outline-color:var(--r)}
+.pl{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:2px 16px;padding:10px 0;border-top:2px solid var(--k);align-items:baseline}
+.pl small{grid-column:1/-1;font-size:15px}.pl .n{font-size:24px}
+.tipos{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:12px;--w:100px}
+#ini{flex:1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;gap:32px;padding:24px max(16px,5vw);max-width:1240px;margin:auto;width:100%}
+#ini h1{font-size:clamp(40px,6vw,64px)}#ini p{max-width:44ch;font-size:18px}
+.leque{display:flex;justify-content:center;--w:clamp(92px,15vw,168px);padding:30px 0}
+.leque .c{margin:0 calc(var(--w)*-.2);transform:rotate(var(--a)) translateY(var(--d))}
+.assento{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:8px;margin:8px 0}
+input,select{width:100%;min-height:44px;border:0;border-radius:4px;padding:6px 12px;background:var(--ink);color:var(--k)}
+.linha{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:14px}
+.rede{border-top:2px solid var(--ink);margin-top:22px;padding-top:16px}.rede h2{font-size:22px;margin-bottom:10px}
+.rede .linha{margin-top:8px}.rede .linha input{flex:1 1 120px;width:auto}
+.cod{font:400 clamp(56px,12vw,104px)/1 "Alfa Slab One",serif;letter-spacing:.06em;color:var(--y);margin:8px 0}
+.qr{background:#fff;padding:16px;border-radius:6px;width:min(320px,100%);justify-self:center}.qr svg{display:block;width:100%;height:auto}
+.gente{list-style:none;margin:14px 0;padding:0}.gente li{display:flex;align-items:center;gap:12px;min-height:52px;border-top:2px solid var(--deep);font-size:19px}.gente li button{margin-left:auto}
+.link{overflow-wrap:anywhere;font-size:16px!important}#aviso{background:var(--y);color:var(--k);font-weight:700;padding:8px max(16px,3vw);margin:0}
+@media(max-width:640px){:root{--w:clamp(62px,19vw,84px)}#ini{grid-template-columns:minmax(0,1fr);gap:0}.qr{order:-1;width:min(240px,100%);margin-bottom:16px}.leque{order:-1;--w:26vw;padding:18px 0}#riv{grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px}.j{padding:8px}.j .ros{display:none}.j .n{font-size:20px}.j strong{font-size:16px}.j em{font-size:13px}.fala{left:8px;font-size:14px}.mesa .mini{--w:24px}.monte .leg,.varal .leg{font-size:13px}header h1{font-size:18px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div id="app"></div>
+<dialog id="dlg" aria-live="polite"></dialog>
+<script src="motor.js"></script><script src="arte.js"></script>
+<script src="libs/peerjs.min.js"></script><script src="libs/qrcode.js"></script><script src="rede.js"></script>
+<script>{
+const M = Motor, $ = s => document.querySelector(s), app = $('#app'), dlg = $('#dlg');
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const BOTS = {
+  zefa: { nome: 'Zefa', estilo: 'cautela', papel: 'rosa', arte: 'rezadeira', jeito: 'prudente' },
+  tiao: { nome: 'Tião', estilo: 'ousadia', papel: 'laranja', arte: 'violeiro', jeito: 'atrevido' },
+  dora: { nome: 'Dora', estilo: 'colecao', papel: 'azul', arte: 'astronomo', jeito: 'colecionadora' }
+};
+const FALAS = {
+  cautela: { varal: ['Essa eu levo.', 'Estava de olho nela.'], roubar: ['Com licença, viu?'], ponto: ['Melhor parar por aqui.'], peleja: ['Hoje eu arrisco!'], furtado: ['Ô, minha carta!'], pendurar: ['Essa não me serve.'] },
+  ousadia: { varal: ['Opa, é minha!', 'Quem deixou isso aí?'], roubar: ['Passa pra cá!'], ponto: ['Chega, acabou!'], peleja: ['Quem me segura?'], furtado: ['Vai ter troco.'], pendurar: ['Fiquem com essa.'] },
+  colecao: { varal: ['Mais uma pra coleção.', 'Faltava essa.'], roubar: ['Vamos ver o que você tem…'], ponto: ['Coleção fechada.'], peleja: ['Fiz as contas. Peleja!'], furtado: ['Eu precisava dela!'], pendurar: ['Já tenho outra ideia.'] }
+};
+const PADRAO = [{ q: 'h', nome: 'Você' }, { q: 'zefa' }, { q: 'tiao' }, { q: '' }];
+let g = null, sel = [], fala = null, rapido = false, visto = 0, relogio = 0, assentos = PADRAO;
+let sala = null, rede = null, estado = '', espera = null, furto = false;
+const conexoes = new Map(); // só no dono: senha do convidado -> conexão
+const dono = () => sala?.papel === 'dono', convidado = () => sala?.papel === 'convidado';
+const pedida = (new URLSearchParams(location.search).get('sala') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+try { sala = JSON.parse(localStorage.getItem('lua-de-cordel-sala') || 'null'); } catch {}
+let senha = ''; try { senha = localStorage.getItem('lua-de-cordel-senha') || ''; } catch {}
+if (!senha) { senha = Array.from(crypto.getRandomValues(new Uint8Array(12)), n => n.toString(16).padStart(2, '0')).join(''); try { localStorage.setItem('lua-de-cordel-senha', senha); } catch {} }
+let nomeMeu = sala?.nome || ''; if (!nomeMeu) try { nomeMeu = localStorage.getItem('lua-de-cordel-nome') || ''; } catch {}
+try { const s = JSON.parse(localStorage.getItem('lua-de-cordel') || 'null'); if (s) ({ g, rapido, assentos = PADRAO } = s); } catch {}
+const guarda = () => { try { localStorage.setItem('lua-de-cordel', JSON.stringify({ g: convidado() ? null : g, rapido, assentos })); localStorage.setItem('lua-de-cordel-sala', JSON.stringify(sala)); } catch {} };
+const humano = i => g.js[i].q === 'h', humanos = () => g.js.map((_, i) => i).filter(humano);
+const minhaVez = () => g.fase !== 'fim' && humano(g.vez);
+
+const carta = (c, o = {}) => { const t = M.TIPOS[c.t], tag = o.a ? 'button' : 'div';
+  return `<${tag} class="c ${c.c} ${o.cl || ''}" ${o.a ? `data-a='${o.a}' id="${o.id || 'c' + c.id}"` : ''} ${tag === 'button' ? '' : 'role="img"'} aria-label="${t.nome}, papel ${c.c}. ${t.txt}"><i><b>${t.nome}</b><svg viewBox="0 0 100 100" aria-hidden="true">${ARTE[c.t]}</svg><small>${t.txt}</small></i></${tag}>`; };
+const costa = `<i><svg viewBox="0 0 100 100" aria-hidden="true">${ARTE.lua}</svg></i>`;
+const A = o => JSON.stringify(o);
+
+function inicio() {
+  if (pedida && !recusou) return convite();
+  app.innerHTML = `<main id="ini"><section><h1>Lua de Cordel</h1><p>Compre do monte ou escolha dos varais, junte duplas e coleções e decida a hora de encerrar: ponto final ou peleja?</p>
+  <form id="f">${assentos.map((s, i) => `<div class="assento"><select id="q${i}" aria-label="Cadeira ${i + 1}"><option value="h">Pessoa</option>${Object.entries(BOTS).map(([k, b]) => `<option value="${k}">${b.nome}, ${b.jeito}</option>`).join('')}${i > 1 ? '<option value="">Cadeira vazia</option>' : ''}</select><input id="n${i}" maxlength="14" aria-label="Nome da cadeira ${i + 1}" value="${esc(s.nome || '')}" placeholder="Nome"></div>`).join('')}
+  <div class="linha"><button class="b y">Dar as cartas</button><button type="button" class="t" data-a='"regras"'>Como se joga</button></div></form>
+  <div class="rede"><h2>Cada um no seu celular</h2><input id="nm" maxlength="14" aria-label="Seu nome" placeholder="Seu nome" value="${esc(nomeMeu)}">
+  <div class="linha"><button class="b" id="abrir" data-a='"abrir"'>Abrir uma sala</button><input id="cod" maxlength="4" autocapitalize="characters" autocomplete="off" aria-label="Código da sala" placeholder="Código" value="${pedida}"><button class="b" id="entrar" data-a='"entrar"'>Entrar</button></div></div></section>
+  <div class="leque" aria-hidden="true">${[['raposa', 'laranja', -16, 8], ['viola', 'azul', -6, 1], ['lua', 'amarelo', 5, 1], ['mandacaru', 'rosa', 15, 8]].map(([t, c, a, d]) => carta({ t, c }).replace('style', '').replace('<div', `<div style="--a:${a}deg;--d:${d}%"`)).join('')}</div></main>`;
+  const mostra = () => assentos.forEach((_, i) => { const q = $('#q' + i).value; $('#n' + i).style.visibility = q === 'h' ? 'visible' : 'hidden'; });
+  assentos.forEach((s, i) => $('#q' + i).value = s.q); mostra();
+  $('#f').onchange = () => { assentos = assentos.map((_, i) => ({ q: $('#q' + i).value, nome: $('#n' + i).value.trim() })); mostra(); guarda(); };
+  $('#f').onsubmit = e => { e.preventDefault(); $('#f').onchange();
+    const usados = {}; const js = assentos.filter(s => s.q).map((s, i) => { const b = BOTS[s.q]; let nome = b ? b.nome : s.nome || `Pessoa ${i + 1}`; usados[nome] = (usados[nome] || 0) + 1; if (usados[nome] > 1) nome += ' ' + usados[nome]; return { nome, q: s.q, estilo: b?.estilo }; });
+    g = M.novo(js); visto = humanos()[0] ?? -1; sel = []; fala = null; segue(); };
+}
+
+let recusou = false;
+function convite() {
+  app.innerHTML = `<main id="ini"><section><h1>Lua de Cordel</h1><p>Você foi chamado para a sala</p><div class="cod">${pedida}</div><p>Diga seu nome para sentar à mesa.</p><input id="nm" maxlength="14" aria-label="Seu nome" placeholder="Seu nome" value="${esc(nomeMeu)}"><input id="cod" type="hidden" value="${pedida}"><div class="linha"><button class="b y" id="entrar" data-a='"entrar"'>Entrar na sala</button><button class="t" data-a='"recusa"'>Jogar sozinho</button></div></section><div class="leque" aria-hidden="true">${carta({ t: 'lua', c: 'amarelo' })}</div></main>`;
+}
+const endereco = () => /^http/.test(location.protocol) ? `${location.origin}${location.pathname}?sala=${sala.codigo}` : '';
+const lista = () => [{ nome: sala.nome, q: 'h' }, ...sala.gente.map(p => ({ ...p, q: 'r' })), ...sala.bots.map(k => ({ nome: BOTS[k].nome, q: k, estilo: BOTS[k].estilo }))];
+function saguao() {
+  const topo = estado ? `<p id="aviso" role="status">${esc(estado)}</p>` : '';
+  if (convidado()) { app.innerHTML = `${topo}<main id="ini"><section><h1>Sala</h1><div class="cod">${esc(sala.codigo)}</div><p role="status">${espera ? (espera.jogando ? 'Há uma partida em andamento. Você entra na próxima.' : 'Você está na mesa. Quem abriu a sala dá as cartas.') : 'Conectando…'}</p><ul class="gente">${(espera?.nomes || []).map(n => `<li>${esc(n)}</li>`).join('')}</ul><button class="t" data-a='"deixar"'>Sair da sala</button></section><div class="leque" aria-hidden="true">${carta({ t: 'viola', c: 'rosa' })}</div></main>`; return; }
+  const l = lista(), url = sala.codigo ? endereco() : ''; let qr = '';
+  if (url) { const q = qrcode(0, 'M'); q.addData(url); q.make(); qr = `<div class="qr" role="img" aria-label="Código QR para entrar na sala">${q.createSvgTag({ cellSize: 6, margin: 0, scalable: true })}</div>`; }
+  app.innerHTML = `${topo}<main id="ini"><section><h1>Sua sala</h1><div class="cod">${sala.codigo || '····'}</div><p>Os outros celulares, na mesma rede Wi-Fi, apontam a câmera para o QR ou digitam o código. Este celular é o servidor: deixe o jogo aberto e a tela acesa.</p>${url ? `<p class="link">${esc(url)}</p>` : ''}
+  <ul class="gente">${l.map((p, i) => `<li>${esc(p.nome)}${i ? p.q === 'r' ? (conexoes.has(p.token) ? '' : ' (sem conexão)') : ', no automático' : ' (você)'}${i ? `<button class="t" data-a='${A({ tira: i })}'>Tirar</button>` : ''}</li>`).join('')}</ul>
+  <div class="linha">${l.length < 4 ? Object.entries(BOTS).filter(([k]) => !sala.bots.includes(k)).map(([k, b]) => `<button class="t" data-a='${A({ bot: k })}'>Chamar ${b.nome}</button>`).join('') : ''}</div>
+  <div class="linha"><button class="b y" data-a='"dar"' ${l.length < 2 ? 'disabled style="opacity:.5"' : ''}>Dar as cartas</button><button class="t" data-a='"deixar"'>Fechar sala</button></div></section>${qr}</main>`;
+}
+// O convidado só recebe o que veria sentado à mesa.
+function visao(i) {
+  const f = g.fase === 'fim', oculta = l => l.map(() => 0), vez = g.vez === i;
+  return { ...g, js: g.js.map((j, k) => ({ nome: j.nome, q: k === i ? 'h' : j.q === 'h' ? 'r' : j.q, total: j.total, mesa: j.mesa, mao: f || k === i ? j.mao : oculta(j.mao) })),
+    monte: oculta(g.monte), varais: g.varais.map(v => vez && g.fase === 'espiar' ? v : v.map((c, k) => k === v.length - 1 ? c : 0)),
+    opcoes: vez ? g.opcoes : [], sobra: vez ? g.sobra : null, furto: g.furto && [g.furto.de, g.furto.para].includes(i) ? g.furto : null };
+}
+function transmite(so) {
+  if (!dono()) return;
+  for (const [t, c] of conexoes) { if (so && so !== t) continue; const i = g ? g.js.findIndex(j => j.token === t) : -1;
+    Rede.manda(c, i < 0 ? { t: 'sala', nomes: lista().map(p => p.nome), jogando: !!g } : { t: 'jogo', g: visao(i), i, fala, furto }); }
+}
+function acorda() { try { if (sala && !document.hidden) navigator.wakeLock?.request('screen').catch(() => {}); } catch {} }
+document.addEventListener('visibilitychange', acorda);
+const poe = s => { if (estado !== s) { estado = s; if (g) mesa(); else saguao(); } };
+function conecta() {
+  acorda();
+  if (typeof Peer === 'undefined' || typeof RTCPeerConnection === 'undefined') { estado = 'Este navegador não permite jogar em rede.'; return; }
+  if (dono()) rede = Rede.abrir({ codigo: sala.codigo, aoEstado: poe,
+    aoAbrir: c => { sala.codigo = c; guarda(); estado = ''; if (g) mesa(); else saguao(); },
+    aoCair: c => { for (const [t, x] of conexoes) if (x === c) { conexoes.delete(t); if (g) mesa(); else saguao(); } },
+    aoFalar: ouve });
+  else rede = Rede.entrar({ codigo: sala.codigo, ola: { t: 'entra', token: senha, nome: sala.nome }, aoEstado: poe, aoFalar: recebe });
+}
+function ouve(c, m) { // no dono
+  if (m.t === 'entra' && typeof m.token === 'string' && /^[0-9a-f]{24}$/.test(m.token)) {
+    let p = sala.gente.find(x => x.token === m.token);
+    if (!p) {
+      if (lista().length >= 4) return Rede.manda(c, { t: 'tchau', m: 'A sala está cheia.' });
+      let nome = String(m.nome || '').trim().slice(0, 14) || 'Convidado'; const base = nome;
+      for (let k = 2; lista().some(x => x.nome === nome); k++) nome = `${base} ${k}`;
+      sala.gente.push(p = { token: m.token, nome });
+    }
+    const velha = conexoes.get(p.token); conexoes.set(p.token, c);
+    if (velha && velha !== c) Rede.manda(velha, { t: 'tchau', m: 'Você entrou por outra aba.' });
+    const j = g?.js.find(x => x.token === p.token); if (j) j.auto = false;
+    guarda(); if (g) segue(); else { saguao(); transmite(); } return;
+  }
+  const t = [...conexoes].find(([, x]) => x === c)?.[0]; if (!t) return;
+  if (m.t === 'sai') { conexoes.delete(t); if (!g) { sala.gente = sala.gente.filter(p => p.token !== t); guarda(); saguao(); transmite(); } else mesa(); return; }
+  if (m.t === 'age' && g && g.js[g.vez]?.token === t && m.a && typeof m.a === 'object' && m.a.a !== 'seguir') { if (!faz(m.a)) transmite(t); }
+}
+const limpa = v => typeof v === 'string' ? v.replace(/[<>"'&]/g, '') : Array.isArray(v) ? v.map(limpa) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, limpa(x)])) : v;
+function recebe(m) { // no convidado
+  m = limpa(m);
+  if (m.t === 'tchau') { rede?.fecha(); rede = null; sala = null; g = null; estado = ''; dlg.close(); guarda(); recusou = true; inicio(); return abre(`<h2>Fora da sala</h2><p>${m.m}</p><button class="b y" data-a='"fecha"'>Entendi</button>`); }
+  if (m.t === 'sala') { g = null; clearTimeout(relogio); espera = m; if (dlg.dataset.fim) dlg.close(); return saguao(); }
+  if (m.t === 'jogo') { g = m.g; visto = m.i; fala = m.fala; furto = m.furto; espera = null; sel = sel.filter(id => g.js[visto].mao.some(c => c.id === id)); if (g.fase !== 'fim' && dlg.dataset.fim) dlg.close(); segue(); }
+}
+
+function dica() {
+  const f = g.furto, [txt, bot] = passo();
+  if (!furto || !f || ![f.de, f.para].includes(visto)) return [txt, bot];
+  const c = M.TIPOS[f.carta.t].nome;
+  return [(f.para === visto ? `Você roubou ${c}. ` : `${esc(g.js[f.para].nome)} roubou sua carta ${c}! `) + txt, bot];
+}
+function passo() {
+  const n = esc(g.js[g.vez].nome), quem = humanos().length > 1 ? n + ': ' : '';
+  if (g.fase === 'fim') return ['Rodada encerrada.'];
+  if (!humano(g.vez)) { const j = g.js[g.vez];
+    if (dono() && j.q === 'r' && !j.auto && !conexoes.has(j.token)) return [`${n} está sem conexão. Dá para esperar ou seguir no automático até a volta.`, `<button class="b" id="ba" data-a='"auto"'>Jogar por ${n}</button>`];
+    return [`${n} está ${j.q === 'r' ? 'jogando' : 'pensando'}…`]; }
+  switch (g.fase) {
+    case 'comprar': return [quem + 'compre do monte ou pegue a carta de um varal.'];
+    case 'escolher': return [quem + 'fique com uma. A outra vai para um varal.'];
+    case 'pendurar': return [`${quem}pendure ${M.TIPOS[g.sobra.t].nome} em um varal.`];
+    case 'roubar': return [quem + 'de quem você vai roubar?'];
+    case 'espiar': return [quem + 'escolha qualquer carta dos varais.'];
+    case 'iluminar': return [quem + 'fique com uma. As outras voltam para o fundo do monte.'];
+  }
+  const mao = g.js[g.vez].mao, s = sel.map(id => mao.find(c => c.id === id)).filter(Boolean);
+  const par = s.length === 2 && s[0].t === s[1].t && M.TIPOS[s[0].t].grupo === 'dupla';
+  const txt = par ? M.TIPOS[s[0].t].txt : s.length === 2 ? 'Essas duas não formam dupla de efeito.' : quem + 'baixe duplas, se quiser, e passe a vez.';
+  return [txt, (par ? `<button class="b y" id="bd" data-a='${A({ a: 'dupla', ids: sel })}'>Baixar dupla</button>` : '') + (M.podeFechar(g) ? `<button class="b y" id="bp" data-a='{"a":"ponto"}'>Ponto final</button><button class="b v" id="bj" data-a='{"a":"peleja"}'>Chamar peleja</button>` : '') + `<button class="b" id="bv" data-a='{"a":"passar"}'>Passar a vez</button>`];
+}
+
+function mesa() {
+  const foco = document.activeElement?.id, eu = visto >= 0 ? g.js[visto] : null, vez = minhaVez() && visto === g.vez, [txt, bot = ''] = dica();
+  const livres = vez && g.fase === 'pendurar' ? M.varaisLivres(g) : [], alvos = vez && g.fase === 'roubar' ? M.alvos(g) : [];
+  const pts = eu && M.conta(eu.mao, eu.mesa);
+  app.innerHTML = `${estado ? `<p id="aviso" role="status">${esc(estado)}</p>` : ''}<header><h1>Lua de Cordel</h1><span>Rodada ${g.rodada}, até ${g.meta} pontos</span>${sala ? `<span>Sala ${esc(sala.codigo)}</span>` : ''}${convidado() ? '' : `<button class="t" id="hr" data-a='"rapido"' aria-pressed="${rapido}">${rapido ? 'Ritmo normal' : 'Acelerar'}</button>`}<button class="t" id="hh" data-a='"regras"'>Regras</button><button class="t" id="hn" data-a='"${sala ? 'encerra' : 'sair'}"'>${convidado() ? 'Sair' : 'Novo jogo'}</button></header>
+  <div id="riv">${g.js.map((j, i) => { if (i === visto) return ''; const b = BOTS[j.q] || { papel: 'verde', arte: 'lua' }, al = alvos.includes(i);
+    return `<${al ? 'button' : 'div'} class="j ${i === g.vez ? 'vez' : ''} ${al ? 'ok' : ''}" ${al ? `id="r${i}" data-a='${A({ a: 'roubar', j: i })}'` : ''}><span><svg class="ros ${b.papel}" viewBox="0 0 100 100" aria-hidden="true">${ARTE[b.arte]}</svg><span style="display:block"><strong>${esc(j.nome)}</strong><em>${j.mao.length} na mão${g.peleja === i ? ', em peleja' : ''}${dono() && j.q === 'r' && !conexoes.has(j.token) ? ', sem conexão' : ''}</em></span><span class="n" title="Total">${j.total}</span></span><span class="mesa">${j.mesa.map(c => carta(c, { cl: 'mini' })).join('')}</span>${fala && fala.i === i ? `<span class="fala">${esc(fala.t)}</span>` : ''}</${al ? 'button' : 'div'}>`; }).join('')}</div>
+  <main id="meio"><div class="monte">${g.monte.length ? `<button class="c costa ${vez && g.fase === 'comprar' ? 'ok' : ''}" id="monte" data-a='{"a":"monte"}' ${vez && g.fase === 'comprar' ? '' : 'disabled'} aria-label="Comprar duas cartas do monte">${costa}</button>` : '<div class="vazio">Monte vazio</div>'}<span class="leg">Monte: ${g.monte.length}</span></div>
+  <div id="varais"><svg class="corda" viewBox="0 0 300 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8Q150 30 300 8" fill="none" stroke="#1b1410" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>${g.varais.map((v, i) => { const c = M.topo(v), al = livres.includes(i), pega = vez && g.fase === 'comprar' && c;
+    const a = al ? A({ a: 'pendurar', v: i }) : pega ? A({ a: 'varal', v: i }) : '';
+    return `<div class="varal">${c ? carta(c, { a, id: 'v' + i, cl: a ? 'ok' : '' }) : al ? `<button class="vazio ok" id="v${i}" data-a='${a}'>Pendurar aqui</button>` : '<div class="vazio">Vazio</div>'}<span class="leg">${v.length} ${v.length === 1 ? 'carta' : 'cartas'}</span></div>`; }).join('')}</div></main>
+  <section id="baixo"><div><div id="dica"><p role="status">${txt}</p>${vez || !humano(g.vez) ? bot : ''}</div>
+  ${vez && g.opcoes.length ? `<div class="band">${g.opcoes.map(c => carta(c, { a: A({ a: g.fase === 'escolher' ? 'ficar' : 'iluminar', id: c.id }), cl: 'ok' })).join('')}</div>` : ''}
+  ${vez && g.fase === 'espiar' ? g.varais.map((v, i) => v.length ? `<div>Varal ${i + 1}</div><div class="band">${v.map(c => carta(c, { a: A({ a: 'espiar', id: c.id }), id: 'e' + c.id, cl: 'ok' })).join('')}</div>` : '').join('') : ''}
+  ${eu ? `<div class="eu"><strong>${humanos().length > 1 ? 'Mão de ' + esc(eu.nome) : 'Sua mão'}</strong><span><span class="n">${pts.total}</span> ${pts.total === 1 ? 'ponto' : 'pontos'} na rodada</span><span>Total ${eu.total}</span><span class="mesa">${eu.mesa.map(c => carta(c, { cl: 'mini' })).join('')}</span></div>
+  <div class="mao">${[...eu.mao].sort((a, b) => Object.keys(M.TIPOS).indexOf(a.t) - Object.keys(M.TIPOS).indexOf(b.t) || a.c.localeCompare(b.c)).map(c => carta(c, { a: vez && g.fase === 'jogar' ? A({ sel: c.id }) : '', cl: sel.includes(c.id) ? 'sel' : '' })).join('') || '<span>Sua mão está vazia.</span>'}</div>` : ''}
+  <details ${$('#det')?.open ? 'open' : ''} id="det"><summary>O que aconteceu na mesa</summary><ul id="log">${g.log.slice().reverse().map(s => `<li>${esc(s)}</li>`).join('')}</ul></details></div></section>`;
+  if (foco) document.getElementById(foco)?.focus({ preventScroll: true });
+}
+
+function regras() {
+  abre(`<h2>Como se joga</h2><p>Quem chegar primeiro à meta de pontos (40 com duas pessoas, 35 com três, 30 com quatro) vence.</p>
+  <h3>Na sua vez</h3><p>Compre duas cartas do monte, fique com uma e pendure a outra em um varal. Se houver varal vazio, ela vai para lá. Ou pegue a carta da frente de qualquer varal.</p><p>Depois, baixe quantas duplas iguais quiser. Cada dupla vale 1 ponto, na mão ou na mesa, mas só faz efeito quando é baixada. Dupla casada, com as duas cartas da mesma cor, vale 2.</p>
+  <h3>Encerrar a rodada</h3><p>Com 7 pontos ou mais, você pode dar o <strong>ponto final</strong>: todos marcam o que têm. Ou <strong>chamar a peleja</strong>: cada rival joga mais uma vez. Se ninguém passar você, some 5 pontos extras e os rivais marcam metade. Se alguém passar, você marca metade e eles marcam tudo.</p><p>Quem chamou a peleja não pode ser roubado. Se o monte acabar, a rodada termina e todos marcam.</p>
+  <h3>As cartas</h3><p>Nas coleções, os números mostram quanto valem uma, duas, três cartas ou mais.</p><div class="tipos">${Object.keys(M.TIPOS).map((t, i) => `<div>${carta({ t, c: M.CORES[i % 6] })}<small>${M.TIPOS[t].q} no baralho</small></div>`).join('')}</div>
+  <div class="linha"><button class="b y" data-a='"fecha"'>Voltar ao jogo</button></div>`);
+}
+function abre(h) { delete dlg.dataset.fim; dlg.innerHTML = h; if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; }
+function fimDaRodada() {
+  const f = g.fim, q = f.quem === null ? '' : esc(g.js[f.quem].nome);
+  const tit = f.campeoes ? `${f.campeoes.map(i => esc(g.js[i].nome)).join(' e ')} ${f.campeoes.length > 1 ? 'venceram' : 'venceu'} a partida` : `Fim da rodada ${g.rodada}`;
+  const com = f.como === 'monte' ? 'O monte acabou. Todos marcam.' : f.como === 'ponto' ? `${q} deu o ponto final. Todos marcam.` : f.venceu ? `${q} venceu a peleja: 5 pontos extras, e metade para os rivais.` : `${q} perdeu a peleja e marca só metade.`;
+  abre(`<h2>${tit}</h2><p>${com}</p>${g.js.map((j, i) => [j, i]).sort((a, b) => b[0].total - a[0].total).map(([j, i]) => `<div class="pl"><strong>${esc(j.nome)}</strong><span>+${f.ganho[i]}</span><span class="n">${j.total}</span><small>${M.conta(j.mao, j.mesa).itens.map(([r, p]) => `${r}: ${p}`).join(', ') || 'Nenhum ponto'}${f.ganho[i] !== f.pts[i] ? `. Na mão: ${f.pts[i]}` : ''}</small><span class="mesa" style="grid-column:1/-1">${[...j.mesa, ...j.mao].map(c => carta(c, { cl: 'mini' })).join('')}</span></div>`).join('')}
+  <div class="linha">${convidado() ? '<p>Quem abriu a sala dá as próximas cartas.</p>' : `<button class="b y" data-a='${f.campeoes ? '"sair"' : '{"a":"seguir"}'}'>${f.campeoes ? 'Jogar outra' : 'Próxima rodada'}</button>`}</div>`);
+  dlg.dataset.fim = 1;
+}
+
+function segue() {
+  clearTimeout(relogio); guarda(); transmite();
+  if (!g) return sala ? saguao() : inicio();
+  const hs = humanos();
+  if (g.fase !== 'fim' && hs.length > 1 && visto !== g.vez) {
+    visto = -1; mesa();
+    if (humano(g.vez)) return abre(`<h2>Vez de ${esc(g.js[g.vez].nome)}</h2><p>Passe o aparelho e toque quando estiver com a mesa só para você.</p><button class="b y" data-a='"pronto"'>Ver minhas cartas</button>`);
+  } else { if (hs.length === 1) visto = hs[0]; mesa(); }
+  if (g.fase === 'fim') { relogio = setTimeout(fimDaRodada, rapido ? 300 : 900); return; }
+  if (convidado() || (g.js[g.vez].q === 'r' && !g.js[g.vez].auto)) return;
+  if (!humano(g.vez)) relogio = setTimeout(robo, (rapido ? 260 : 950) + Math.random() * (rapido ? 80 : 600));
+}
+function robo() { if (dlg.open && !sala) { relogio = setTimeout(robo, 400); return; } faz(M.pensa(g)); }
+function faz(a) {
+  if (convidado()) { rede?.manda({ t: 'age', a }); return true; }
+  const i = g.vez, diz = (k, chave) => { const f = FALAS[g.js[k].estilo]?.[chave]; if (f && !humano(k)) fala = { i: k, t: f[Math.random() * f.length | 0] }; };
+  try { M.age(g, a); } catch (e) { mesa(); return false; }
+  sel = []; if (a.a === 'roubar') furto = true;
+  if (a.a === 'monte' || a.a === 'varal') { fala = null; furto = false; }
+  if (['varal', 'roubar', 'ponto', 'peleja'].includes(a.a) || (a.a === 'pendurar' && Math.random() < .3)) diz(i, a.a);
+  if (a.a === 'roubar' && humano(i)) diz(a.j, 'furtado');
+  segue(); return true;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const a = JSON.parse(b.dataset.a);
+  if (a === 'regras') return regras();
+  if (a === 'fecha') return dlg.close();
+  if (a === 'rapido') { rapido = !rapido; guarda(); return mesa(); }
+  if (a === 'sair') { clearTimeout(relogio); dlg.close(); g = null; furto = false; if (dono()) sala.gente = sala.gente.filter(p => conexoes.has(p.token)); return segue(); }
+  if (a === 'encerra') return abre(convidado() ? `<h2>Sair da sala?</h2><p>Você pode voltar com o mesmo código e retomar seu lugar.</p><div class="linha"><button class="b v" data-a='"deixar"'>Sair</button><button class="b" data-a='"fecha"'>Ficar</button></div>` : `<h2>Encerrar a partida?</h2><p>Todos voltam para a sala e o placar se perde.</p><div class="linha"><button class="b v" data-a='"sair"'>Encerrar</button><button class="b" data-a='"fecha"'>Continuar jogando</button></div>`);
+  if (a === 'recusa') { recusou = true; return inicio(); }
+  if (a === 'auto') { const j = g.js[g.vez]; if (j.q === 'r') j.auto = true; return segue(); }
+  if (a === 'abrir' || a === 'entrar') {
+    const nome = $('#nm').value.trim().slice(0, 14), cod = $('#cod').value.toUpperCase().replace(/[^A-Z]/g, '');
+    if (a === 'entrar' && cod.length !== 4) return $('#cod').focus();
+    if (!nome) return $('#nm').focus();
+    nomeMeu = nome; try { localStorage.setItem('lua-de-cordel-nome', nome); } catch {}
+    sala = a === 'abrir' ? { papel: 'dono', codigo: '', nome, gente: [], bots: [] } : { papel: 'convidado', codigo: cod, nome };
+    estado = ''; espera = null; conecta(); guarda(); return saguao();
+  }
+  if (a === 'deixar') { clearTimeout(relogio); if (dono()) for (const c of conexoes.values()) Rede.manda(c, { t: 'tchau', m: 'A sala foi fechada.' }); else rede?.manda({ t: 'sai' });
+    const r = rede; rede = null; setTimeout(() => r?.fecha(), 200); conexoes.clear(); sala = null; g = null; estado = ''; recusou = true; dlg.close(); guarda(); return inicio(); }
+  if (a.bot) { if (lista().length < 4) sala.bots.push(a.bot); return segue(); }
+  if (a.tira) { const p = lista()[a.tira]; if (p.q === 'r') { const c = conexoes.get(p.token); Rede.manda(c, { t: 'tchau', m: 'Quem abriu a sala liberou o seu lugar.' }); conexoes.delete(p.token); sala.gente = sala.gente.filter(x => x.token !== p.token); } else sala.bots = sala.bots.filter(k => k !== p.q); return segue(); }
+  if (a === 'dar') { if (lista().length < 2) return; g = M.novo(lista()); visto = 0; sel = []; fala = null; furto = false; return segue(); }
+  if (a === 'pronto') { dlg.close(); visto = g.vez; return segue(); }
+  if ('sel' in a) { sel = sel.includes(a.sel) ? sel.filter(x => x !== a.sel) : [...sel, a.sel].slice(-2); return mesa(); }
+  if (a.a === 'seguir') { dlg.close(); visto = humanos()[0] ?? -1; if (humanos().length > 1) visto = -1; return faz(a); }
+  if (minhaVez() && visto === g.vez) faz(a);
+});
+dlg.addEventListener('cancel', e => { if (!dlg.querySelector('[data-a=\'"fecha"\']')) e.preventDefault(); });
+const comeca = d => { if (d?.g) ({ g, rapido, assentos } = d); visto = -1; if (sala && pedida && pedida !== sala.codigo) { sala = null; g = null; } if (convidado()) g = null; if (sala) conecta(); try { segue(); } catch { g = null; segue(); } };
+const h = window.claude?.hot; h?.snapshot?.(() => ({ g, rapido, assentos }));
+if (h?.ready) h.ready(comeca); else comeca(h?.data);
+}</script></body></html>
