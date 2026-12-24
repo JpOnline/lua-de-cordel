@@ -90,7 +90,7 @@ input,select{width:100%;min-height:44px;border:0;border-radius:4px;padding:6px 1
 <div id="app"></div>
 <dialog id="dlg" aria-live="polite"></dialog>
 <script src="motor.js"></script><script src="arte.js"></script>
-<script src="libs/peerjs.min.js"></script><script src="libs/qrcode.js"></script><script src="rede.js?v=2"></script>
+<script src="libs/peerjs.min.js"></script><script src="libs/qrcode.js"></script><script src="ponte.js?v=3"></script><script src="rede.js?v=3"></script>
 <script>{
 const M = Motor, $ = s => document.querySelector(s), app = $('#app'), dlg = $('#dlg');
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -151,8 +151,8 @@ function saguao() {
   if (convidado()) { app.innerHTML = `${topo}<main id="ini"><section><h1>Sala</h1><div class="cod">${esc(sala.codigo)}</div><p role="status">${espera ? (espera.jogando ? 'Há uma partida em andamento. Você entra na próxima.' : 'Você está na mesa. Quem abriu a sala dá as cartas.') : 'Conectando…'}</p><ul class="gente">${(espera?.nomes || []).map(n => `<li>${esc(n)}</li>`).join('')}</ul><button class="t" data-a='"deixar"'>Sair da sala</button></section><div class="leque" aria-hidden="true">${carta({ t: 'viola', c: 'rosa' })}</div></main>`; return; }
   const l = lista(), url = sala.codigo ? endereco() : ''; let qr = '';
   if (url) { const q = qrcode(0, 'M'); q.addData(url); q.make(); qr = `<div class="qr" role="img" aria-label="Código QR para entrar na sala">${q.createSvgTag({ cellSize: 6, margin: 0, scalable: true })}</div>`; }
-  app.innerHTML = `${topo}<main id="ini"><section><h1>Sua sala</h1><div class="cod">${sala.codigo || '····'}</div><p>Os outros celulares, na mesma rede Wi-Fi, apontam a câmera para o QR ou digitam o código. Este celular é o servidor: deixe o jogo aberto e a tela acesa. Se sair para mandar o link, volte logo: ninguém entra enquanto você está em outro aplicativo.</p>${url ? `<p class="link">${esc(url)}</p>` : ''}
-  <ul class="gente">${l.map((p, i) => `<li>${esc(p.nome)}${i ? p.q === 'r' ? (conexoes.has(p.token) ? '' : ' (sem conexão)') : ', no automático' : ' (você)'}${i ? `<button class="t" data-a='${A({ tira: i })}'>Tirar</button>` : ''}</li>`).join('')}</ul>
+  app.innerHTML = `${topo}<main id="ini"><section><h1>Sua sala</h1><div class="cod">${sala.codigo || '····'}</div><p>Os outros celulares apontam a câmera para o QR ou digitam o código. Este celular é o servidor: deixe o jogo aberto e a tela acesa. Se sair para mandar o link, volte logo: ninguém entra enquanto você está em outro aplicativo.</p>${url ? `<p class="link">${esc(url)}</p>` : ''}
+  <ul class="gente">${l.map((p, i) => `<li>${esc(p.nome)}${i ? p.q === 'r' ? (conexoes.has(p.token) ? conexoes.get(p.token).ponte ? ', pelo caminho reserva' : '' : ' (sem conexão)') : ', no automático' : ' (você)'}${i ? `<button class="t" data-a='${A({ tira: i })}'>Tirar</button>` : ''}</li>`).join('')}</ul>
   <div class="linha">${l.length < 4 ? Object.entries(BOTS).filter(([k]) => !sala.bots.includes(k)).map(([k, b]) => `<button class="t" data-a='${A({ bot: k })}'>Chamar ${b.nome}</button>`).join('') : ''}</div>
   <div class="linha"><button class="b y" data-a='"dar"' ${l.length < 2 ? 'disabled style="opacity:.5"' : ''}>Dar as cartas</button><button class="t" data-a='"deixar"'>Fechar sala</button></div></section>${qr}</main>`;
 }
